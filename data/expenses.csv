@@ -1,19 +1,25 @@
 date,category,description,amount
-2026-12-01,Food,Breakfast,80.00
-2026-12-01,Transport,Bus fare,30.00
-2026-12-02,Food,Lunch,140.00
-2026-12-02,Education,Notebook,65.00
-2026-12-03,Shopping,Phone charger,299.00
-2026-12-03,Transport,Auto fare,120.00
-2026-12-04,Food,Dinner,180.00
-2026-12-05,Bills,Mobile recharge,299.00
-2026-12-05,Food,Snacks,50.00
-2026-12-06,Education,Printing,90.00
-2026-12-07,Transport,Bus fare,30.00
-2026-12-08,Shopping,T-shirt,499.00
-2026-12-09,Food,Lunch,130.00
-2026-12-10,Bills,Internet bill,599.00
-2026-12-11,Food,Tea and snacks,45.00
-2026-12-12,Transport,Train ticket,250.00
-2026-12-13,Education,Reference book,350.00
-2026-12-14,Food,Groceries,420.00
+01-12-2026,Food,Breakfast,80
+01-12-2026,Transport,Bus fare,30
+02-12-2026,Food,Lunch,140
+02-12-2026,Education,Notebook,65
+03-12-2026,Shopping,Phone charger,299
+03-12-2026,Transport,Auto fare,120
+04-12-2026,Food,Dinner,180
+05-12-2026,Bills,Mobile recharge,299
+05-12-2026,Food,Snacks,50
+06-12-2026,Education,Printing,90
+07-12-2026,Transport,Bus fare,30
+08-12-2026,Shopping,T-shirt,499
+09-12-2026,Food,Lunch,130
+10-12-2026,Bills,Internet bill,599
+11-12-2026,Food,Tea and snacks,45
+12-12-2026,Transport,Train ticket,250
+13-12-2026,Education,Reference book,350
+14-12-2026,Food,Groceries,420
+10-12-2026,Food,Lunch,250
+11-12-2026,Travel,Bus ticket,
+12-12-2026,Shopping,Notebook,abc
+13-12-2026,Food,Dinner,350
+14-12-2026,Food,Snacks,100
+2026-04-10,ammount,dinnner,250.0

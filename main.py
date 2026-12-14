@@ -1,63 +1,83 @@
 
-import csv
 from pathlib import Path
+from tracker import Expense, ExpenseTracker
+from storage import load_expenses, append_expense, export_report
 
-def load_expenses(path):
-    with open(path, newline="", encoding="utf-8") as file:
-        expenses = list(csv.DictReader(file))
-    for e in expenses:
-        e["amount"] = float(e["amount"])
-    return expenses
-
-
-def total_spent(expenses):
-    return sum(e["amount"] for e in expenses)
-
-
-def totals_by_category(expenses):
-    totals = {}
-    for e in expenses:
-        cat = e["category"]
-        totals[cat] = totals.get(cat, 0) + e["amount"]
-    return totals
-
-
-def biggest_expense(expenses):
-    return max(expenses, key=lambda e: e["amount"], default=None)
+BASE = Path(__file__).parent
+CSV_PATH = BASE / "data" / "expenses.csv"
+REPORT_PATH = BASE / "report.json"
 
 
 def main():
-    path = Path(__file__).parent / "data" / "expenses.csv"
-    expenses = load_expenses(path)
+    expenses, skipped = load_expenses(CSV_PATH)
+    tracker = ExpenseTracker(expenses)
 
-    print("Total spent:", total_spent(expenses))
+    print("Expense Tracker")
+    print("Loaded:", len(expenses), "expenses")
+    print("Skipped rows:", skipped)
+    print("Total spent:", tracker.total_spent())
 
     while True:
-        print("\n1) Show all")
-        print("2) Totals by category")
-        print("3) Biggest expense")
-        print("4) Quit")
+        print("\n1. Show all expenses")
+        print("2. Category totals")
+        print("3. Biggest expense")
+        print("4. Add expense")
+        print("5. Search")
+        print("6. Export report")
+        print("7. Quit")
 
-        choice = input("Enter choice: ")
+        choice = input("Enter choice: ").strip()
 
         if choice == "1":
-            print(f'{"DATE":<12} {"CATEGORY":<12} {"DESCRIPTION":<22} {"AMOUNT":>8}')
-            for e in expenses:
-                print(f'{e["date"]:<12} {e["category"]:<12} {e["description"]:<22} {e["amount"]:>8.2f}')
+            for e in tracker.expenses:
+                print(e)
 
         elif choice == "2":
-            for cat, amount in totals_by_category(expenses).items():
-                print(f"{cat:<12} {amount:>8.2f}")
-            print(f'{"Total":<12} {total_spent(expenses):>8.2f}')
+            for category, amount in tracker.totals_by_category().items():
+                print(f"{category:<15} {amount:.2f}")
+            print("Total:", tracker.total_spent())
 
         elif choice == "3":
-            e = biggest_expense(expenses)
-            if e:
-                print("Biggest expense:", e)
-            else:
-                print("No expenses found.")
+            biggest = tracker.biggest_expense()
+            print(biggest if biggest else "No expenses found.")
 
         elif choice == "4":
+            try:
+                date = input("Date (YYYY-MM-DD): ").strip()
+                category = input("Category: ").strip()
+                description = input("Description: ").strip()
+                amount = float(input("Amount: "))
+
+                if not date or not category or not description:
+                    raise ValueError("Fields cannot be empty")
+
+                if amount <= 0:
+                    raise ValueError("Amount must be positive")
+
+                expense = Expense(date, category, description, amount)
+                append_expense(CSV_PATH, expense)
+                tracker.add_expense(expense)
+
+                print("Expense added successfully!")
+
+            except ValueError as error:
+                print("Invalid input:", error)
+
+        elif choice == "5":
+            keyword = input("Enter description keyword: ").strip()
+            results = tracker.search(keyword)
+
+            if results:
+                for e in results:
+                    print(e)
+            else:
+                print("No matching expenses found.")
+
+        elif choice == "6":
+            export_report(REPORT_PATH, tracker)
+            print("Report exported to report.json")
+
+        elif choice == "7":
             print("Goodbye!")
             break
 
