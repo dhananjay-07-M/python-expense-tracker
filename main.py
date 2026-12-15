@@ -1,88 +1,88 @@
 
-from pathlib import Path
-from tracker import Expense, ExpenseTracker
-from storage import load_expenses, append_expense, export_report
-
-BASE = Path(__file__).parent
-CSV_PATH = BASE / "data" / "expenses.csv"
-REPORT_PATH = BASE / "report.json"
+import argparse
+from tracker import ExpenseTracker
 
 
 def main():
-    expenses, skipped = load_expenses(CSV_PATH)
-    tracker = ExpenseTracker(expenses)
 
-    print("Expense Tracker")
-    print("Loaded:", len(expenses), "expenses")
-    print("Skipped rows:", skipped)
-    print("Total spent:", tracker.total_spent())
+    parser = argparse.ArgumentParser(
+        description="Python Expense Tracker"
+    )
 
-    while True:
-        print("\n1. Show all expenses")
-        print("2. Category totals")
-        print("3. Biggest expense")
-        print("4. Add expense")
-        print("5. Search")
-        print("6. Export report")
-        print("7. Quit")
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
 
-        choice = input("Enter choice: ").strip()
+    # Import command
+    import_parser = subparsers.add_parser("import")
+    import_parser.add_argument("path")
 
-        if choice == "1":
-            for e in tracker.expenses:
-                print(e)
+    # Summary command
+    summary_parser = subparsers.add_parser("summary")
+    summary_parser.add_argument("--month")
 
-        elif choice == "2":
-            for category, amount in tracker.totals_by_category().items():
-                print(f"{category:<15} {amount:.2f}")
-            print("Total:", tracker.total_spent())
+    # Add command
+    subparsers.add_parser("add")
 
-        elif choice == "3":
-            biggest = tracker.biggest_expense()
-            print(biggest if biggest else "No expenses found.")
+    args = parser.parse_args()
 
-        elif choice == "4":
-            try:
-                date = input("Date (YYYY-MM-DD): ").strip()
-                category = input("Category: ").strip()
-                description = input("Description: ").strip()
-                amount = float(input("Amount: "))
+    tracker = ExpenseTracker()
 
-                if not date or not category or not description:
-                    raise ValueError("Fields cannot be empty")
+    try:
 
-                if amount <= 0:
-                    raise ValueError("Amount must be positive")
+        if args.command == "import":
 
-                expense = Expense(date, category, description, amount)
-                append_expense(CSV_PATH, expense)
-                tracker.add_expense(expense)
+            imported, skipped = tracker.import_csv(args.path)
 
-                print("Expense added successfully!")
+            print(
+                f"Import completed: {imported} imported, "
+                f"{skipped} skipped."
+            )
 
-            except ValueError as error:
-                print("Invalid input:", error)
+        elif args.command == "summary":
 
-        elif choice == "5":
-            keyword = input("Enter description keyword: ").strip()
-            results = tracker.search(keyword)
+            expenses = tracker.summary(args.month)
 
-            if results:
-                for e in results:
-                    print(e)
-            else:
-                print("No matching expenses found.")
+            if not expenses:
+                print("No expenses found.")
+                return
 
-        elif choice == "6":
-            export_report(REPORT_PATH, tracker)
-            print("Report exported to report.json")
+            print("\nExpense Summary")
 
-        elif choice == "7":
-            print("Goodbye!")
-            break
+            if args.month:
+                print("Month:", args.month)
 
-        else:
-            print("Invalid choice!")
+            print("-------------------------")
+
+            total = 0
+
+            for category, amount in expenses:
+                print(f"{category}: Rs. {amount:.2f}")
+                total += amount
+
+            print("-------------------------")
+            print(f"Total: Rs. {total:.2f}")
+
+        elif args.command == "add":
+
+            date = input("Enter date (YYYY-MM-DD): ").strip()
+            category = input("Enter category: ").strip()
+            description = input("Enter description: ").strip()
+            amount = float(input("Enter amount: "))
+
+            if not date or not category:
+                raise ValueError("Date and category are required.")
+
+            tracker.add(date, category, description, amount)
+
+            print("Expense added successfully.")
+
+    except (ValueError, FileNotFoundError, PermissionError, OSError) as e:
+        print(f"Error: {e}")
+
+    except Exception as e:
+        print(f"Error: Unable to complete operation ({e}).")
 
 
 if __name__ == "__main__":
